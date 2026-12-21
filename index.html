@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Simulocus</title>
+<meta name="description" content="Simulocus is building AI agents that play your game until it breaks, reading its state instead of its pixels.">
+<meta property="og:title" content="Simulocus">
+<meta property="og:description" content="AI agents that play your game until it breaks.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32'/%3E%3Cpath d='M5 5h22v22H5z' fill='none' stroke='%23ff2418' stroke-width='3'/%3E%3Cpath d='M15 9h8v8h-8z' fill='%23ff2418'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=Saira:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--red:#ff2418;--ink:#fff;--soft:#d9c9c7;--line:#5a0f0b}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;background:#000}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;color:var(--ink);font:17px/1.6 Saira,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+#land{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:-1}
+h1,h2,h3{font-family:"Chakra Petch",Saira,system-ui,sans-serif;font-weight:600;line-height:1.06;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,5.4vw,68px)}
+h2{font-size:clamp(30px,3.6vw,46px)}
+h3{font-size:21px;line-height:1.25}
+p{margin:0;max-width:62ch;text-wrap:pretty}
+a{color:inherit}
+a:focus-visible{outline:3px solid #fff;outline-offset:4px}
+header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px 28px;padding:10px max(5vw,16px);background:#000}
+header a{text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+header nav{margin-left:auto;display:flex;gap:26px}
+header nav a:hover{color:var(--red)}
+.logo{font:600 21px "Chakra Petch",system-ui,sans-serif;gap:11px}
+.logo svg{width:26px;height:26px}
+.hero{min-height:calc(100svh - 64px);display:flex;flex-direction:column;justify-content:flex-end;gap:22px;padding:0 max(5vw,16px) clamp(32px,7vh,84px);background:linear-gradient(90deg,#000e 0,#000b 38%,#0000 68%)}
+.hero h1{max-width:15ch}
+.hero p{font-size:clamp(17px,1.5vw,20px);color:var(--soft);max-width:56ch}
+.go{align-self:flex-start;display:inline-flex;align-items:center;min-height:52px;padding:8px 24px;background:var(--red);color:#000;font-weight:600;font-size:18px;text-decoration:none;clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}
+.go:hover{background:#fff}
+.slab{margin-top:38vh;width:min(100%,900px);background:#000;padding:clamp(40px,6vw,84px) clamp(56px,9vw,150px) clamp(40px,6vw,84px) max(5vw,16px);clip-path:polygon(0 0,calc(100% - 96px) 0,calc(100% - 96px) 48px,calc(100% - 48px) 48px,calc(100% - 48px) 144px,100% 144px,100% calc(100% - 192px),calc(100% - 48px) calc(100% - 192px),calc(100% - 48px) calc(100% - 96px),calc(100% - 96px) calc(100% - 96px),calc(100% - 96px) calc(100% - 48px),calc(100% - 144px) calc(100% - 48px),calc(100% - 144px) 100%,0 100%)}
+.right{margin-left:auto;padding:clamp(40px,6vw,84px) max(5vw,16px) clamp(40px,6vw,84px) clamp(56px,9vw,150px);clip-path:polygon(144px 0,100% 0,100% 100%,48px 100%,48px calc(100% - 96px),0 calc(100% - 96px),0 192px,48px 192px,48px 96px,96px 96px,96px 48px,144px 48px)}
+.slab>p{margin-top:18px;color:var(--soft)}
+ol,ul{list-style:none;margin:36px 0 0;padding:0}
+li{padding:20px 0;border-top:1px solid var(--line)}
+li p{color:var(--soft);margin-top:6px}
+.steps li{display:grid;grid-template-columns:7.5rem 1fr;gap:6px 20px}
+.steps h3{color:var(--red)}
+.steps p{margin:0}
+.oath{min-height:96vh;display:grid;align-items:center;padding:0 max(5vw,16px)}
+.oath p{font:600 clamp(30px,4.6vw,58px)/1.36 "Chakra Petch",system-ui,sans-serif;max-width:21ch}
+.oath span{background:#000;padding:0 .22em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.band{background:#000;padding:clamp(56px,8vw,112px) max(5vw,16px)}
+.band>*{max-width:1240px;margin-inline:auto}
+.band>p{margin-top:18px;color:var(--soft)}
+.band>p,.band>h2{max-width:1240px}
+.built{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(28px,5vw,80px)}
+.plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,44px);margin-top:44px}
+.plan div{border-top:10px solid var(--line);padding-top:18px}
+.plan .now{border-color:var(--red)}
+.plan p{color:var(--soft);margin-top:8px}
+.talk{background:var(--red);color:#000}
+.talk p{color:#000;font-size:19px}
+.mail{display:inline-block;margin-top:26px;font:600 clamp(24px,4.6vw,56px)/1.15 "Chakra Petch",system-ui,sans-serif;text-decoration-thickness:3px;text-underline-offset:.14em;overflow-wrap:anywhere}
+.mail:hover{color:#fff}
+footer{background:#000;color:var(--soft);padding:28px max(5vw,16px);display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:space-between;font-size:15px}
+@media(max-width:760px){
+.hero{background:linear-gradient(to top,#000 10%,#000d 55%,#0000 82%)}
+header nav{gap:18px}header nav a:first-child{display:none}
+.slab,.right{margin-top:46vh;padding:64px 16px;clip-path:polygon(0 24px,33% 24px,33% 0,66% 0,66% 24px,100% 24px,100% calc(100% - 24px),80% calc(100% - 24px),80% 100%,40% 100%,40% calc(100% - 24px),0 calc(100% - 24px))}
+.steps li{grid-template-columns:1fr}
+.built,.plan{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<canvas id="land" aria-hidden="true"></canvas>
+
+<header>
+  <a class="logo" href="#top" aria-label="Simulocus, back to top"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M1.5 1.5h23v23h-23z" fill="none" stroke="#ff2418" stroke-width="3"/><path d="M12 6h8v8h-8z" fill="#ff2418"/></svg>Simulocus</a>
+  <nav><a href="#how">How it works</a><a href="#status">Status</a><a href="#talk">Contact</a></nav>
+</header>
+
+<main id="top">
+<section class="hero">
+  <h1>AI agents that play your game until it breaks</h1>
+  <p>Simulocus is building a test engine where thousands of agents play at once and report the exploits, softlocks and broken economies they find. They read the game's state, not its pixels.</p>
+  <a class="go" href="#talk">Test your game with us</a>
+</section>
+
+<section class="slab" id="how">
+  <h2>One decision, inside one frame</h2>
+  <p>Agents that watch the screen wait for an image to be drawn, sent and understood. Ours skip the image. The target is to read, decide and act within a single frame at 60 fps: 16.7 milliseconds.</p>
+  <ol class="steps">
+    <li><h3>Read</h3><p>The game reports what changed this tick: positions, health, inventory, prices, events.</p></li>
+    <li><h3>Decide</h3><p>A small model on the GPU picks an action in one pass. A slower model sets its goals in the background, and the fast one never waits for it.</p></li>
+    <li><h3>Act</h3><p>The input goes straight back into the game, which may be one of thousands of copies running side by side.</p></li>
+    <li><h3>Check</h3><p>Every tick is tested against rules that should never break, such as no negative balances and no duplicated items.</p></li>
+  </ol>
+</section>
+
+<section class="slab right">
+  <h2>What the agents look for</h2>
+  <ul>
+    <li><h3>Exploits</h3><p>Duplicated items, skipped costs, and trades or timings that should not work.</p></li>
+    <li><h3>Broken economies</h3><p>Loops that print money, and prices that collapse after a hundred hours of play.</p></li>
+    <li><h3>Softlocks</h3><p>States a player can enter and never leave.</p></li>
+    <li><h3>Lost places</h3><p>Areas nobody can reach, and shortcuts nobody planned.</p></li>
+  </ul>
+  <p>They won't tell you whether your game is fun, and art, sound and menus still need eyes on a screen.</p>
+</section>
+
+<section class="oath"><p><span>A bug only counts if it happens again in your game's real engine.</span></p></section>
+
+<section class="band">
+  <h2>Built from the ground up</h2>
+  <p>Speed like this has to be designed into every layer, so we are writing each one ourselves.</p>
+  <ul class="built">
+    <li><h3>Inference kernel</h3><p>Custom GPU code for one job: the shortest possible time from game state to action.</p></li>
+    <li><h3>Agent model</h3><p>Trained from scratch on game state, and judged on games it has never seen.</p></li>
+    <li><h3>State stream</h3><p>One compact format for what is happening in a game, whichever engine it runs on.</p></li>
+    <li><h3>Simulation engine</h3><p>Thousands of worlds on one GPU, checked against recordings from real engines.</p></li>
+  </ul>
+</section>
+
+<section class="band" id="status">
+  <h2>In development</h2>
+  <p>Work began in December 2026. There is no public release yet, and the speeds on this page are targets.</p>
+  <div class="plan">
+    <div class="now"><h3>Now</h3><p>The state stream, the latency test and the first GPU kernel.</p></div>
+    <div><h3>Next</h3><p>The first trained agent, playing games it has not seen, starting with Godot.</p></div>
+    <div><h3>Then</h3><p>Bug-finding runs on real games, together with their studios.</p></div>
+  </div>
+</section>
+
+<section class="band talk" id="talk">
+  <h2>Have a game we should break?</h2>
+  <p>We only test games whose developers give us the build. No bots on live servers, and no decompiling.</p>
+  <div><a class="mail" href="mailto:daniel@simulocus.com">daniel@simulocus.com</a></div>
+</section>
+</main>
+<footer><span>© 2026 Simulocus</span><a href="#top">Back to top</a></footer>
+
+<script>
+{
+const cv=document.getElementById('land'),gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+if(gl){
+const HEAD=`#version 300 es
+precision highp float; precision highp int;
+`;
+// kind 0: the landscape, one block per cell. kind 1: loose fragments. kind 2: the wall's vertical data lines.
+const VS=HEAD+`
+layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec2 uv;
+uniform mat4 M; uniform float T,wall,rows; uniform int kind,cols;
+out vec2 U; out vec2 D; out vec3 C; out float K,Z,Y,R; flat out vec3 N;
+float h1(vec2 q){q=fract(q*vec2(.1031,.1137)+.17);q+=dot(q,q.yx+33.33);return fract((q.x+q.y)*q.x);}
+float vn(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+1.),f.x),f.y);}
+mat3 rot(vec3 a,float t){a=normalize(a);float s=sin(t),c=cos(t),o=1.-c;return mat3(o*a.x*a.x+c,o*a.x*a.y+a.z*s,o*a.z*a.x-a.y*s,o*a.x*a.y-a.z*s,o*a.y*a.y+c,o*a.y*a.z+a.x*s,o*a.z*a.x+a.y*s,o*a.y*a.z-a.x*s,o*a.z*a.z+c);}
+void main(){
+  float id=float(gl_InstanceID),s=T*1.5; vec3 S,O; mat3 Q=mat3(1.); K=0.;
+  if(kind==0){
+    float ix=mod(id,float(cols))-float(cols)*.5, j=floor(id/float(cols));
+    vec2 c=vec2(ix,mod(j-floor(s),4096.));
+    float z=5.-j-fract(s), r=h1(c+7.), r2=h1(c+91.), r3=h1(c+213.);
+    float v=smoothstep(3.,20.,abs(ix+4.*sin(c.y*.07)));
+    float h=.25+floor(v*pow(vn(c*.11)*.7+vn(c*.27)*.3,1.7)*34.)*.5+step(.93,r)*.75;
+    K=clamp((-z-wall+(r-.5)*13.)/17.,0.,1.); float k=K*K;
+    float cube=mix(.95,.3+r2*.7,K);
+    S=vec3(cube,mix(h,cube,smoothstep(0.,.35,K)),cube);
+    if(r3>.88)S*=mix(vec3(1),vec3(4.5,.16,.5),smoothstep(.3,.8,K));
+    O=vec3(ix,h*.5+k*(r*r*30.+3.)+K*sin(T*.5+r*40.)*.7,z);
+    O.x+=k*(r2-.5)*15.; O.z+=k*(r3-.5)*9.;
+    Q=rot(vec3(r-.5,r2-.5,r3-.4),K*(r*7.+T*.25*(r2-.3)));
+    R=r;
+  }else if(kind==1){
+    float a=h1(vec2(id,3.)),b=h1(vec2(id,17.)),c=h1(vec2(id,29.));
+    float life=fract(b+T*(.02+.03*c));
+    O=vec3((a-.5)*float(cols),life*30.,-wall-2.-c*24.);
+    S=vec3(.12+.5*a*a)*smoothstep(0.,.12,life)*smoothstep(1.,.75,life);
+    if(b>.7)S*=vec3(7.,.18,.3);
+    Q=rot(vec3(a-.5,.6,c-.5),b>.7?0.:T*.4+a*20.); K=1.; R=c;
+  }else{
+    float a=h1(vec2(id,5.)),b=h1(vec2(id,11.)),c=h1(vec2(id,23.));
+    S=vec3(.05+.1*b,10.+30.*b*b,.05); O=vec3((a-.5)*float(cols)*1.1,S.y*.5-.5,-wall-9.-c*20.); K=1.; R=c;
+  }
+  vec3 w=Q*(p*S)+O; vec3 a=abs(n);
+  D=a.x>.5?S.zy:a.y>.5?S.xz:S.xy; U=uv; N=Q*n; C=w; Z=-w.z; Y=w.y;
+  gl_Position=M*vec4(w,1.);
+}`;
+const FS=HEAD+`
+in vec2 U; in vec2 D; in vec3 C; in float K,Z,Y,R; flat in vec3 N;
+uniform float T; uniform int kind; out vec4 o;
+float h1(float x){return fract(sin(x*91.7)*4375.5);}
+void main(){
+  if(kind==2){
+    float seg=floor(Y*2.2-T*(1.+4.*R)); float on=step(.45,h1(seg+floor(R*900.)));
+    if(on<.5)discard; o=vec4(vec3(1.,.09,.05)*(.25+.75*R)*smoothstep(40.,4.,Y)*smoothstep(95.,30.,Z),1); return;
+  }
+  vec2 d=min(U,1.-U)*D, f=fwidth(U*D)+1e-5;
+  vec2 l=1.-smoothstep(f*.7,f*1.7,d); vec2 fit=smoothstep(1.5,6.,D/f);
+  float line=max(l.x*fit.x,l.y*fit.y);
+  float fog=smoothstep(86.,24.,Z), lit=.5+.5*dot(normalize(N),normalize(vec3(.3,.8,-.5)));
+  vec3 whole=mix(vec3(.42,.022,.018),vec3(.85,.06,.035),clamp(Y/13.,0.,1.));
+  vec3 edge=mix(whole,vec3(1.,.15,.09),smoothstep(0.,.4,K));
+  float solid=step(.72,R)*smoothstep(.15,.6,K);
+  vec3 face=mix(vec3(.016,.002,.002)+vec3(.05,.004,.003)*lit*clamp(Y/9.,0.,1.),vec3(.78,.045,.025)*(.25+.75*lit),solid);
+  o=vec4(mix(face,edge,line*(1.-solid*.4))*fog,1);
+}`;
+const QV=HEAD+`out vec2 u;void main(){u=vec2(gl_VertexID&1,gl_VertexID>>1)*2.;gl_Position=vec4(u*2.-1.,0,1);}`;
+// Glow, and a few rows that slip sideways. They change slowly and cover little, so nothing flashes.
+const QF=HEAD+`in vec2 u;uniform sampler2D t;uniform vec2 px;uniform float T,torn;out vec4 o;
+float h(vec2 q){return fract(sin(dot(q,vec2(12.98,78.23)))*43758.5);}
+void main(){
+  float row=floor(u.y*46.),tk=floor(T*1.6); vec2 q=u;
+  q.x+=step(.95-.07*torn,h(vec2(row,tk)))*(h(vec2(tk,row))-.5)*.09*smoothstep(.3,.6,u.y);
+  vec3 c=texture(t,q).rgb,g=vec3(0);
+  for(int i=0;i<16;i++){float a=float(i)*2.4,r=2.+float(i)*1.5;g+=texture(t,q+vec2(cos(a),sin(a))*r*px).rgb;}
+  c+=g/16.*vec3(1.05,.5,.5); c*=.93+.07*step(.5,fract(u.y/px.y/4.));
+  o=vec4(c,1);
+}`;
+const prog=(v,f)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);return p};
+const A=prog(VS,FS),B=prog(QV,QF),loc=(p,...n)=>Object.fromEntries(n.map(k=>[k,gl.getUniformLocation(p,k)]));
+const a=loc(A,'M','T','wall','rows','kind','cols'),b=loc(B,'t','px','T','torn');
+const v=[];
+for(let ax=0;ax<3;ax++)for(const s of[-1,1])for(const[i,j]of[[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){
+  const p=[0,0,0],n=[0,0,0],[e,f]=[[2,1],[0,2],[0,1]][ax];
+  p[ax]=s/2;n[ax]=s;p[e]=i-.5;p[f]=j-.5;v.push(...p,...n,i,j);
+}
+const cube=gl.createVertexArray(),none=gl.createVertexArray();
+gl.bindVertexArray(cube);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);
+[[3,0],[3,12],[2,24]].forEach(([n,o],i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,32,o)});
+const ms=gl.createFramebuffer(),flat=gl.createFramebuffer(),rc=gl.createRenderbuffer(),rd=gl.createRenderbuffer(),tex=gl.createTexture();
+let W=0,H=0,cols=0,M;
+const ROWS=88;
+function size(){
+  const r=Math.min(devicePixelRatio||1,innerWidth<760?1.5:1.6,1900/innerWidth);
+  W=cv.width=Math.max(2,Math.round(cv.clientWidth*r));H=cv.height=Math.max(2,Math.round(cv.clientHeight*r));
+  const s=Math.min(4,gl.getParameter(gl.MAX_SAMPLES));
+  gl.bindRenderbuffer(gl.RENDERBUFFER,rc);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,s,gl.RGBA8,W,H);
+  gl.bindRenderbuffer(gl.RENDERBUFFER,rd);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,s,gl.DEPTH_COMPONENT24,W,H);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,ms);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,rc);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,rd);
+  gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,W,H,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  for(const[k,x]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,x);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,flat);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);
+  const as=W/H,t=Math.tan(.5),f=1/t,near=.3,far=160,tilt=-.06,c=Math.cos(tilt),s2=Math.sin(tilt),ey=6.2;
+  cols=Math.min(150,Math.ceil(2*74*t*as)+10);
+  // projection × tilt × move the eye up
+  const P=[f/as,0,0,0, 0,f,0,0, 0,0,(far+near)/(near-far),-1, 0,0,2*far*near/(near-far),0];
+  const V=[1,0,0,0, 0,c,-s2,0, 0,s2,c,0, 0,-ey*c,ey*s2,1];
+  M=new Float32Array(16);
+  for(let i=0;i<4;i++)for(let j=0;j<4;j++){let q=0;for(let k=0;k<4;k++)q+=P[k*4+j]*V[i*4+k];M[i*4+j]=q}
+}
+let shown=0,last=0,time=14;
+function draw(now){
+  const max=Math.max(1,document.documentElement.scrollHeight-innerHeight),want=Math.min(1,scrollY/max/.72);
+  const dt=Math.min(.05,(now-last)/1000||0);last=now;
+  if(!still.matches){time+=dt;shown+=(want-shown)*Math.min(1,dt*5)}
+  const e=shown*shown*(3-2*shown),wall=47-54*e+Math.sin(time*.23)*2.5*(1-e);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,ms);gl.viewport(0,0,W,H);gl.enable(gl.DEPTH_TEST);
+  gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.useProgram(A);gl.bindVertexArray(cube);
+  gl.uniformMatrix4fv(a.M,false,M);gl.uniform1f(a.T,time);gl.uniform1f(a.wall,wall);gl.uniform1i(a.cols,cols);
+  for(const[k,n]of[[0,cols*ROWS],[1,cols*16],[2,cols*4]]){gl.uniform1i(a.kind,k);gl.drawArraysInstanced(gl.TRIANGLES,0,36,n)}
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER,ms);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,flat);
+  gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.COLOR_BUFFER_BIT,gl.NEAREST);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.DEPTH_TEST);
+  gl.useProgram(B);gl.bindVertexArray(none);gl.bindTexture(gl.TEXTURE_2D,tex);
+  gl.uniform2f(b.px,1/W,1/H);gl.uniform1f(b.T,time);gl.uniform1f(b.torn,e);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+}
+let on=0;
+const loop=t=>{draw(t);on=still.matches||document.hidden?0:requestAnimationFrame(loop)};
+const wake=()=>{if(!on)on=requestAnimationFrame(loop)};
+const fit=new ResizeObserver(()=>{size();wake()});fit.observe(cv);
+document.addEventListener('visibilitychange',wake);still.addEventListener('change',wake);
+cv.addEventListener('webglcontextlost',()=>{cancelAnimationFrame(on);on=1;cv.hidden=true});
+}
+}
+</script>
+</body>
+</html>
