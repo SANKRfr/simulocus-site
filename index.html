@@ -52,6 +52,8 @@ li p{color:var(--soft);margin-top:6px}
 .band>p{margin-top:18px;color:var(--soft)}
 .band>p,.band>h2{max-width:1240px}
 .built{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(28px,5vw,80px)}
+.built .num{font:600 clamp(36px,4.6vw,60px)/1.05 "Chakra Petch",system-ui,sans-serif;color:var(--red);margin:6px 0 10px}
+.built .how{font-size:15px}
 .plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,44px);margin-top:44px}
 .plan div{border-top:10px solid var(--line);padding-top:18px}
 .plan .now{border-color:var(--red)}
@@ -63,7 +65,7 @@ li p{color:var(--soft);margin-top:6px}
 footer{background:#000;color:var(--soft);padding:28px max(5vw,16px);display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:space-between;font-size:15px}
 @media(max-width:760px){
 .hero{background:linear-gradient(to top,#000 10%,#000d 55%,#0000 82%)}
-header nav{gap:18px}header nav a:first-child{display:none}
+header nav{gap:16px}header nav a:first-child{display:none}
 .slab,.right{margin-top:46vh;padding:64px 16px;clip-path:polygon(0 24px,33% 24px,33% 0,66% 0,66% 24px,100% 24px,100% calc(100% - 24px),80% calc(100% - 24px),80% 100%,40% 100%,40% calc(100% - 24px),0 calc(100% - 24px))}
 .steps li{grid-template-columns:1fr}
 .built,.plan{grid-template-columns:minmax(0,1fr)}
@@ -75,7 +77,7 @@ header nav{gap:18px}header nav a:first-child{display:none}
 
 <header>
   <a class="logo" href="#top" aria-label="Simulocus, back to top"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M1.5 1.5h23v23h-23z" fill="none" stroke="#ff2418" stroke-width="3"/><path d="M12 6h8v8h-8z" fill="#ff2418"/></svg>Simulocus</a>
-  <nav><a href="#how">How it works</a><a href="#status">Status</a><a href="#talk">Contact</a></nav>
+  <nav><a href="#how">How it works</a><a href="#measured">Results</a><a href="#status">Status</a><a href="#talk">Contact</a></nav>
 </header>
 
 <main id="top">
@@ -87,10 +89,10 @@ header nav{gap:18px}header nav a:first-child{display:none}
 
 <section class="slab" id="how">
   <h2>One decision, inside one frame</h2>
-  <p>Agents that watch the screen wait for an image to be drawn, sent and understood. Ours skip the image. The target is to read, decide and act within a single frame at 60 fps: 16.7 milliseconds.</p>
+  <p>Agents that watch the screen wait for an image to be drawn, sent and understood. Ours skip the image. In our own engine, a small network gets from game state to action in under 20 microseconds, 99% of the time. One frame at 60 fps lasts 16,700 microseconds.</p>
   <ol class="steps">
     <li><h3>Read</h3><p>The game reports what changed this tick: positions, health, inventory, prices, events.</p></li>
-    <li><h3>Decide</h3><p>A small model on the GPU picks an action in one pass. A slower model sets its goals in the background, and the fast one never waits for it.</p></li>
+    <li><h3>Decide</h3><p>A small model on the GPU picks an action in one pass. A slower model will set its goals in the background, and the fast one will never wait for it.</p></li>
     <li><h3>Act</h3><p>The input goes straight back into the game, which may be one of thousands of copies running side by side.</p></li>
     <li><h3>Check</h3><p>Every tick is tested against rules that should never break, such as no negative balances and no duplicated items.</p></li>
   </ol>
@@ -109,23 +111,34 @@ header nav{gap:18px}header nav a:first-child{display:none}
 
 <section class="oath"><p><span>A bug only counts if it happens again in your game's real engine.</span></p></section>
 
+<section class="band" id="measured">
+  <h2>Measured so far</h2>
+  <p>These come from our own test runs in December 2026. GPU results are from one NVIDIA RTX PRO 6000 Blackwell.</p>
+  <ul class="built">
+    <li><p class="num">Under 20 µs</p><h3>From game state to action</h3><p class="how">99th percentile over 100,000 ticks. One world of a test game in our own engine, played by our own small network.</p></li>
+    <li><p class="num">3 to 9 million</p><h3>Decisions per second on one GPU</h3><p class="how">1,024 worlds at once, with the same kind of small network. The range covers three of our own test games.</p></li>
+    <li><p class="num">838 million</p><h3>Game steps per second on one GPU</h3><p class="how">Our engine alone, running 262,144 worlds of a test game in batches of 100 steps, with no agent deciding in between.</p></li>
+    <li><p class="num">200 of 200</p><h3>Replays identical in Godot</h3><p class="how">Four recordings from three open-source games, replayed 50 times each on a Mac, without changing a game file.</p></li>
+  </ul>
+</section>
+
 <section class="band">
   <h2>Built from the ground up</h2>
   <p>Speed like this has to be designed into every layer, so we are writing each one ourselves.</p>
   <ul class="built">
     <li><h3>Inference kernel</h3><p>Custom GPU code for one job: the shortest possible time from game state to action.</p></li>
-    <li><h3>Agent model</h3><p>Trained from scratch on game state, and judged on games it has never seen.</p></li>
+    <li><h3>Agent model</h3><p>Swappable by design. We run our own small networks and are working to make open decision models just as practical.</p></li>
     <li><h3>State stream</h3><p>One compact format for what is happening in a game, whichever engine it runs on.</p></li>
-    <li><h3>Simulation engine</h3><p>Thousands of worlds on one GPU, checked against recordings from real engines.</p></li>
+    <li><h3>Simulation engine</h3><p>Thousands of worlds on one GPU. In our tests, every state matched the CPU version bit for bit.</p></li>
   </ul>
 </section>
 
 <section class="band" id="status">
   <h2>In development</h2>
-  <p>Work began in December 2026. There is no public release yet, and the speeds on this page are targets.</p>
+  <p>Work began in December 2026. There is no public release yet. The speeds above were measured on our own test games, not yet on a studio's game.</p>
   <div class="plan">
-    <div class="now"><h3>Now</h3><p>The state stream, the latency test and the first GPU kernel.</p></div>
-    <div><h3>Next</h3><p>The first trained agent, playing games it has not seen, starting with Godot.</p></div>
+    <div class="now"><h3>Now</h3><p>Running open decision models fast enough to play about a thousand worlds at once on one GPU.</p></div>
+    <div><h3>Next</h3><p>Agents that play games they have not seen, starting with Godot.</p></div>
     <div><h3>Then</h3><p>Bug-finding runs on real games, together with their studios.</p></div>
   </div>
 </section>
